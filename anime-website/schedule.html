@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeHub — Расписание</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Anime<span class="accent">Hub</span></a>
+    <nav class="nav-links">
+      <a href="index.html"    class="nav-link">Главная</a>
+      <a href="catalog.html"  class="nav-link">Каталог</a>
+      <a href="top100.html"   class="nav-link">Топ-100</a>
+      <a href="schedule.html" class="nav-link active">Расписание</a>
+    </nav>
+    <div id="authArea"></div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Главная</a>
+  <a href="catalog.html" class="nav-link">Каталог</a>
+  <a href="top100.html" class="nav-link">Топ-100</a>
+  <a href="schedule.html" class="nav-link">Расписание</a>
+</nav>
+
+<main>
+  <div class="page-banner">
+    <h1>📅 Расписание выхода серий</h1>
+    <p>Время указано по московскому часовому поясу (МСК)</p>
+  </div>
+
+  <div class="page-wrap" style="padding-bottom: 5rem;">
+    <div class="schedule-grid" id="scheduleGrid"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo-f">Anime<span>Hub</span></div>
+  <div class="footer-bottom">&copy; 2024 AnimeHub. Все права защищены.</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  const TIMES = {
+    1: '12:30', 2: '23:00', 3: '18:00', 4: '20:15',
+    5: '20:00', 6: '15:15', 7: '14:00', 8: '22:00',
+    9: '19:30', 10: '17:00', 11: '21:45', 12: '16:00'
+  };
+  const EP_NUM = {
+    1:12, 2:11, 3:4, 4:1, 5:6, 6:20, 7:64, 8:87, 9:26, 10:148, 11:37, 12:500
+  };
+
+  const today = new Date().toLocaleDateString('ru-RU', {weekday:'long'});
+  const todayCapitalized = today.charAt(0).toUpperCase() + today.slice(1);
+
+  document.getElementById('scheduleGrid').innerHTML = Object.entries(SCHEDULE).map(([day, ids]) => {
+    const isToday = day === todayCapitalized;
+    return `
+    <div class="sched-col" style="${isToday ? 'border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);' : ''}">
+      <div class="sched-day" style="${isToday ? 'color: var(--accent);' : ''}">
+        ${isToday ? '📍 ' : ''}${day}${isToday ? ' (сегодня)' : ''}
+      </div>
+      ${ids.map(id => {
+        const anime = ANIME_DB.find(a => a.id === id);
+        if (!anime) return '';
+        return `
+        <div class="sched-item" onclick="openPlayer(${id})">
+          <span class="sched-time">${TIMES[id]}</span>
+          <div>
+            <div class="sched-title">${anime.title}</div>
+            <div class="sched-ep">Серия ${EP_NUM[id]}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeHub — Каталог</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filter-bar {
+      display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); color: var(--text);
+      padding: 0.6rem 1rem; font-size: .9rem; font-family: inherit;
+      outline: none; transition: border-color var(--t-fast);
+    }
+    .filter-bar input:focus, .filter-bar select:focus { border-color: var(--accent); }
+    .filter-bar input { flex: 1; min-width: 200px; }
+    .results-count { color: var(--text-muted); font-size: .88rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+<header class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Anime<span class="accent">Hub</span></a>
+    <nav class="nav-links">
+      <a href="index.html"    class="nav-link">Главная</a>
+      <a href="catalog.html"  class="nav-link active">Каталог</a>
+      <a href="top100.html"   class="nav-link">Топ-100</a>
+      <a href="schedule.html" class="nav-link">Расписание</a>
+    </nav>
+    <div id="authArea"></div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Главная</a>
+  <a href="catalog.html" class="nav-link">Каталог</a>
+  <a href="top100.html" class="nav-link">Топ-100</a>
+  <a href="schedule.html" class="nav-link">Расписание</a>
+</nav>
+
+<main>
+  <div class="page-banner">
+    <h1>Каталог аниме</h1>
+    <p>Найди аниме по вкусу, применив фильтры</p>
+  </div>
+
+  <div class="page-wrap" style="padding-bottom: 5rem;">
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="🔍  Поиск по названию..." oninput="filterCatalog()">
+      <select id="genreSelect" onchange="filterCatalog()">
+        <option value="">Все жанры</option>
+        <option>Экшен</option>
+        <option>Фэнтези</option>
+        <option>Романтика</option>
+        <option>Драма</option>
+        <option>Комедия</option>
+        <option>Киберпанк</option>
+        <option>Триллер</option>
+        <option>Исекай</option>
+        <option>Фантастика</option>
+        <option>Приключения</option>
+        <option>Психологическое</option>
+        <option>Меха</option>
+      </select>
+      <select id="sortSelect" onchange="filterCatalog()">
+        <option value="rating">По рейтингу</option>
+        <option value="year">По году</option>
+        <option value="title">По алфавиту</option>
+      </select>
+    </div>
+    <p class="results-count" id="resultsCount"></p>
+    <div class="cards-grid" id="catalogGrid"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo-f">Anime<span>Hub</span></div>
+  <div class="footer-bottom">&copy; 2024 AnimeHub. Все права защищены.</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  function filterCatalog() {
+    const q     = document.getElementById('searchInput').value.toLowerCase();
+    const genre = document.getElementById('genreSelect').value;
+    const sort  = document.getElementById('sortSelect').value;
+
+    let list = ANIME_DB.filter(a => {
+      const matchQ = !q || a.title.toLowerCase().includes(q);
+      const matchG = !genre || a.genres.includes(genre);
+      return matchQ && matchG;
+    });
+
+    if (sort === 'rating') list.sort((a,b) => b.rating - a.rating);
+    if (sort === 'year')   list.sort((a,b) => b.year - a.year);
+    if (sort === 'title')  list.sort((a,b) => a.title.localeCompare(b.title, 'ru'));
+
+    document.getElementById('resultsCount').textContent = `Найдено: ${list.length} аниме`;
+    document.getElementById('catalogGrid').innerHTML = list.length
+      ? list.map(a => buildCard(a)).join('')
+      : `<div class="empty-state"><div class="icon">🔍</div><strong>Ничего не найдено</strong><p>Попробуйте изменить параметры поиска</p></div>`;
+  }
+
+  filterCatalog();
+</script>
+</body>
+</html>

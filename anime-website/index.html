@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeHub — Смотри аниме онлайн</title>
+  <meta name="description" content="AnimeHub — лучший сайт для просмотра аниме на русском языке.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Anime<span class="accent">Hub</span></a>
+    <nav class="nav-links">
+      <a href="index.html"    class="nav-link">Главная</a>
+      <a href="catalog.html"  class="nav-link">Каталог</a>
+      <a href="top100.html"   class="nav-link">Топ-100</a>
+      <a href="schedule.html" class="nav-link">Расписание</a>
+    </nav>
+    <div id="authArea"></div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Главная</a>
+  <a href="catalog.html" class="nav-link">Каталог</a>
+  <a href="top100.html" class="nav-link">Топ-100</a>
+  <a href="schedule.html" class="nav-link">Расписание</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Лучшее аниме 2024</div>
+    <h1 class="hero-title">Восхождение<br>в тени!</h1>
+    <p class="hero-desc">Юноша мечтает стать могущественным серым кардиналом — и перерождается в мире магии. Новые серии уже доступны!</p>
+    <div class="hero-actions">
+      <button class="btn btn-accent btn-lg" onclick="openPlayer(1)">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><polygon points="5 3 19 12 5 21"/></svg>
+        Смотреть сейчас
+      </button>
+      <button class="btn btn-ghost btn-lg" onclick="handleBookmark(this, 1)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        В закладки
+      </button>
+      <a href="catalog.html" class="btn btn-outline btn-lg">Весь каталог →</a>
+    </div>
+    <div class="hero-meta">
+      <span>★ <strong>9.4</strong></span>
+      <span><strong>2024</strong></span>
+      <span>Серий: <strong>21+</strong></span>
+      <span>Жанры: <strong>Фэнтези, Экшен</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- TRENDING -->
+<main>
+  <div class="page-wrap" style="margin-top: 5rem;">
+    <section class="section">
+      <div class="section-hd">
+        <h2>🔥 Популярное сейчас</h2>
+        <a href="catalog.html">Смотреть всё →</a>
+      </div>
+      <div class="cards-grid" id="trendingGrid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-hd">
+        <h2>⭐ Топ по рейтингу</h2>
+        <a href="top100.html">Смотреть всё →</a>
+      </div>
+      <div class="cards-grid" id="topGrid"></div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" style="text-align:center; padding: 4rem 2rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);">
+      <h2 style="font-size:2rem; font-weight:900; margin-bottom:1rem;">Присоединяйся к AnimeHub</h2>
+      <p style="color:var(--text-muted); max-width:480px; margin: 0 auto 2rem;">Отслеживай просмотренные серии, получай персональные рекомендации и сохраняй любимое аниме в закладки.</p>
+      <a href="register.html" class="btn btn-accent btn-lg">Создать аккаунт бесплатно</a>
+    </section>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer" style="margin-top:5rem;">
+  <div class="logo-f">Anime<span>Hub</span></div>
+  <p>Лучшее аниме в высоком качестве и с русской озвучкой</p>
+  <div class="footer-bottom">&copy; 2024 AnimeHub. Все права защищены.</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  // Populate grids
+  const trending = [1, 2, 3, 4, 5, 6, 7, 8];
+  document.getElementById('trendingGrid').innerHTML =
+    trending.slice(0, 4).map(id => buildCard(ANIME_DB.find(a => a.id === id))).join('');
+  document.getElementById('topGrid').innerHTML =
+    [...ANIME_DB].sort((a,b)=>b.rating-a.rating).slice(0,4).map(a=>buildCard(a)).join('');
+</script>
+</body>
+</html>

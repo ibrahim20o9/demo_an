@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeHub — Вход</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem;
+      background: radial-gradient(ellipse at 40% 60%, rgba(124,108,228,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(228,108,155,0.10) 0%, transparent 50%),
+                  var(--bg);
+    }
+  </style>
+</head>
+<body>
+<header class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Anime<span class="accent">Hub</span></a>
+    <nav class="nav-links">
+      <a href="index.html"    class="nav-link">Главная</a>
+      <a href="catalog.html"  class="nav-link">Каталог</a>
+      <a href="top100.html"   class="nav-link">Топ-100</a>
+      <a href="schedule.html" class="nav-link">Расписание</a>
+    </nav>
+    <div id="authArea"></div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="auth-page">
+  <div class="form-card">
+    <h1>Добро пожаловать!</h1>
+    <p class="sub">Войдите в свой аккаунт AnimeHub</p>
+
+    <div class="form-error" id="loginError"></div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+      <div class="form-group">
+        <label for="login-email">Email или имя пользователя</label>
+        <input class="form-input" id="login-email" type="text" placeholder="your@email.com" required>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Пароль</label>
+        <input class="form-input" id="login-password" type="password" placeholder="Ваш пароль" required>
+      </div>
+      <button type="submit" class="btn btn-accent btn-lg" style="width:100%; justify-content:center; margin-top:0.5rem;">
+        Войти
+      </button>
+    </form>
+
+    <div class="form-footer">
+      Нет аккаунта? <a href="register.html">Зарегистрироваться</a>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  if (getUser()) location.href = 'profile.html';
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const emailOrUser = document.getElementById('login-email').value.trim();
+    const password    = document.getElementById('login-password').value;
+    const errBox      = document.getElementById('loginError');
+
+    errBox.classList.remove('visible');
+
+    if (!emailOrUser || !password) {
+      errBox.textContent = 'Заполните все поля.'; errBox.classList.add('visible'); return;
+    }
+
+    const err = login(emailOrUser, password);
+    if (err) { errBox.textContent = err; errBox.classList.add('visible'); return; }
+
+    location.href = 'profile.html';
+  }
+</script>
+</body>
+</html>

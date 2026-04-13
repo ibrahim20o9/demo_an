@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeHub — Профиль</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .genre-tag {
+      display: inline-block; padding: 0.3rem 0.75rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 30px; font-size: .82rem; font-weight: 600;
+      color: var(--text-muted); margin: 0.25rem;
+    }
+    .genre-tag.top { background: rgba(124,108,228,0.15); border-color: rgba(124,108,228,0.4); color: #c0b8ff; }
+    .empty-state a { color: var(--accent); font-weight: 600; text-decoration: underline; }
+    .edit-form-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .edit-form-row .form-group { flex: 1; min-width: 200px; }
+    .save-msg { color: var(--green); font-size: .88rem; display: none; margin-top: 0.5rem; }
+    .save-msg.visible { display: block; }
+  </style>
+</head>
+<body>
+<header class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Anime<span class="accent">Hub</span></a>
+    <nav class="nav-links">
+      <a href="index.html"    class="nav-link">Главная</a>
+      <a href="catalog.html"  class="nav-link">Каталог</a>
+      <a href="top100.html"   class="nav-link">Топ-100</a>
+      <a href="schedule.html" class="nav-link">Расписание</a>
+    </nav>
+    <div id="authArea"></div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Главная</a>
+  <a href="catalog.html" class="nav-link">Каталог</a>
+  <a href="top100.html" class="nav-link">Топ-100</a>
+  <a href="schedule.html" class="nav-link">Расписание</a>
+</nav>
+
+<main>
+  <div class="page-wrap pt-nav" id="mainContent">
+    <!-- Profile content injected by JS -->
+  </div>
+</main>
+
+<footer class="footer" style="margin-top:4rem;">
+  <div class="logo-f">Anime<span>Hub</span></div>
+  <div class="footer-bottom">&copy; 2024 AnimeHub. Все права защищены.</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+// ── Guard ──────────────────────────────────────────────────
+const u = getUser();
+if (!u) { location.href = 'login.html'; }
+
+// ── Render ─────────────────────────────────────────────────
+function render() {
+  const user = getUser();
+  if (!user) return;
+
+  const watchedAnime    = user.watched.map(id => ANIME_DB.find(a => a.id === id)).filter(Boolean);
+  const bookmarkedAnime = user.bookmarks.map(id => ANIME_DB.find(a => a.id === id)).filter(Boolean);
+  const recommendations = getRecommendations(user.watched);
+
+  // Top genres
+  const gc = {};
+  watchedAnime.forEach(a => a.genres.forEach(g => { gc[g] = (gc[g]||0)+1; }));
+  const topGenres = Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g])=>g);
+  const allGenres = [...new Set(watchedAnime.flatMap(a=>a.genres))];
+
+  document.getElementById('mainContent').innerHTML = `
+    <!-- HERO CARD -->
+    <div class="profile-hero">
+      <div class="profile-avatar-xl">${user.avatar}</div>
+      <div class="profile-meta" style="flex:1;">
+        <h1>${user.username}</h1>
+        <p>Участник с ${user.joinDate}</p>
+        <div class="profile-stats">
+          <div class="stat-item"><label>Просмотрено</label><strong>${watchedAnime.length}</strong></div>
+          <div class="stat-item"><label>Закладок</label><strong>${bookmarkedAnime.length}</strong></div>
+          <div class="stat-item"><label>Любимые жанры</label><strong>${topGenres[0] || '—'}</strong></div>
+        </div>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">Выйти</button>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('watched',this)">📺 Просмотренное (${watchedAnime.length})</button>
+      <button class="tab-btn" onclick="switchTab('bookmarks',this)">🔖 Закладки (${bookmarkedAnime.length})</button>
+      <button class="tab-btn" onclick="switchTab('recos',this)">✨ Рекомендации</button>
+      <button class="tab-btn" onclick="switchTab('genres',this)">🎭 Мои жанры</button>
+      <button class="tab-btn" onclick="switchTab('settings',this)">⚙️ Настройки</button>
+    </div>
+
+    <!-- TAB: WATCHED -->
+    <div class="tab-panel active" id="tab-watched">
+      ${watchedAnime.length === 0
+        ? `<div class="empty-state">
+            <div class="icon">📺</div>
+            <strong>Список пуст</strong>
+            <p>Нажми ▶ на любом аниме в <a href="catalog.html">каталоге</a>, и оно появится здесь.</p>
+          </div>`
+        : `<div class="cards-grid">${watchedAnime.map(a => buildCard(a, true)).join('')}</div>`}
+    </div>
+
+    <!-- TAB: BOOKMARKS -->
+    <div class="tab-panel" id="tab-bookmarks">
+      ${bookmarkedAnime.length === 0
+        ? `<div class="empty-state">
+            <div class="icon">🔖</div>
+            <strong>Закладок нет</strong>
+            <p>Нажми значок 🔖 на любой карточке, чтобы сохранить аниме.</p>
+          </div>`
+        : `<div class="cards-grid">${bookmarkedAnime.map(a => buildCard(a)).join('')}</div>`}
+    </div>
+
+    <!-- TAB: RECOMMENDATIONS -->
+    <div class="tab-panel" id="tab-recos">
+      ${watchedAnime.length === 0
+        ? `<div class="empty-state">
+            <div class="icon">🤔</div>
+            <strong>Нет данных для рекомендаций</strong>
+            <p>Посмотри хотя бы одно аниме, чтобы мы могли подобрать для тебя лучшее.</p>
+          </div>`
+        : `<p style="color:var(--text-muted);margin-bottom:1.5rem;">Основано на твоих любимых жанрах: ${topGenres.map(g=>`<span class="genre-tag top">${g}</span>`).join('')}</p>
+           <div class="cards-grid">${recommendations.map(a => buildCard(a)).join('')}</div>`}
+    </div>
+
+    <!-- TAB: GENRES -->
+    <div class="tab-panel" id="tab-genres">
+      ${allGenres.length === 0
+        ? `<div class="empty-state">
+            <div class="icon">🎭</div>
+            <strong>Жанры пока не определены</strong>
+            <p>Смотри аниме, и здесь появится твой вкус.</p>
+          </div>`
+        : `<div style="margin-bottom:2rem;">
+            <h3 style="margin-bottom:1rem;font-size:1.1rem;font-weight:700;">Топ жанры (по количеству просмотров)</h3>
+            ${Object.entries(gc).sort((a,b)=>b[1]-a[1]).map(([genre, count]) => `
+              <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem;">
+                <span style="min-width:150px;font-weight:600;">${genre}</span>
+                <div style="flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;">
+                  <div style="height:100%;width:${Math.min((count/watchedAnime.length)*100,100)}%;background:var(--accent);border-radius:4px;transition:width 0.5s var(--ease);"></div>
+                </div>
+                <span style="font-size:.85rem;color:var(--text-muted);">${count} аниме</span>
+              </div>`).join('')}
+          </div>
+          <div><h3 style="margin-bottom:0.75rem;font-size:1.1rem;font-weight:700;">Все просмотренные жанры</h3>
+          ${allGenres.map(g=>`<span class="genre-tag${topGenres.includes(g)?' top':''}">${g}</span>`).join('')}</div>`}
+    </div>
+
+    <!-- TAB: SETTINGS -->
+    <div class="tab-panel" id="tab-settings">
+      <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:1.5rem;">Настройки профиля</h2>
+      <form onsubmit="saveSettings(event)" style="max-width:500px;">
+        <div class="edit-form-row">
+          <div class="form-group">
+            <label>Имя пользователя</label>
+            <input class="form-input" id="set-username" type="text" value="${user.username}">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input class="form-input" id="set-email" type="email" value="${user.email}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Новый пароль <span style="color:var(--text-faint);font-weight:400;">(оставьте пустым, чтобы не менять)</span></label>
+          <input class="form-input" id="set-password" type="password" placeholder="Новый пароль">
+        </div>
+        <button type="submit" class="btn btn-accent">Сохранить изменения</button>
+        <p class="save-msg" id="saveMsg">✓ Настройки сохранены!</p>
+      </form>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:2.5rem 0;">
+
+      <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:#ef9a9a;">Опасная зона</h3>
+      <button class="btn btn-danger" onclick="confirmClearWatched()">Очистить список просмотренных</button>
+      &nbsp;
+      <button class="btn btn-danger" style="background:transparent;border:1px solid #c0392b;color:#ef9a9a;" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+  `;
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name)?.classList.add('active');
+  btn.classList.add('active');
+}
+
+function saveSettings(e) {
+  e.preventDefault();
+  const user = getUser();
+  const newUsername = document.getElementById('set-username').value.trim();
+  const newEmail    = document.getElementById('set-email').value.trim();
+  const newPass     = document.getElementById('set-password').value;
+  if (!newUsername || !newEmail) return;
+  user.username = newUsername;
+  user.email    = newEmail;
+  user.avatar   = newUsername.charAt(0).toUpperCase();
+  if (newPass.length >= 6) user.password = newPass;
+  saveUser(user);
+  const msg = document.getElementById('saveMsg');
+  msg.classList.add('visible');
+  setTimeout(() => { msg.classList.remove('visible'); }, 3000);
+  // Update avatar chip in navbar
+  const chip = document.querySelector('.avatar-chip span');
+  if (chip) chip.textContent = user.username;
+}
+
+function confirmClearWatched() {
+  if (!confirm('Очистить весь список просмотренного? Это действие нельзя отменить.')) return;
+  const user = getUser();
+  user.watched = [];
+  saveUser(user);
+  render();
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>

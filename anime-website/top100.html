@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeHub — Топ-100</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Anime<span class="accent">Hub</span></a>
+    <nav class="nav-links">
+      <a href="index.html"    class="nav-link">Главная</a>
+      <a href="catalog.html"  class="nav-link">Каталог</a>
+      <a href="top100.html"   class="nav-link active">Топ-100</a>
+      <a href="schedule.html" class="nav-link">Расписание</a>
+    </nav>
+    <div id="authArea"></div>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav">
+  <a href="index.html" class="nav-link">Главная</a>
+  <a href="catalog.html" class="nav-link">Каталог</a>
+  <a href="top100.html" class="nav-link">Топ-100</a>
+  <a href="schedule.html" class="nav-link">Расписание</a>
+</nav>
+
+<main>
+  <div class="page-banner">
+    <h1>🏆 Топ аниме</h1>
+    <p>Лучшее аниме по версии сообщества AnimeHub, отсортированное по рейтингу</p>
+  </div>
+
+  <div class="page-wrap" style="padding-bottom: 5rem;">
+    <div class="rank-list" id="rankList"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="logo-f">Anime<span>Hub</span></div>
+  <div class="footer-bottom">&copy; 2024 AnimeHub. Все права защищены.</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  const RANK_COLORS = ['gold', 'silver', 'bronze'];
+
+  const sorted = [...ANIME_DB].sort((a,b) => b.rating - a.rating);
+
+  document.getElementById('rankList').innerHTML = sorted.map((anime, i) => {
+    const numClass = i < 3 ? RANK_COLORS[i] : '';
+    return `
+    <div class="rank-item" onclick="openPlayer(${anime.id})">
+      <div class="rank-num ${numClass}">${i+1}</div>
+      <img src="${anime.img}" class="rank-thumb" alt="${anime.title}" style="filter:hue-rotate(${anime.hue}deg)">
+      <div class="rank-info">
+        <h3>${anime.title}</h3>
+        <p>${anime.year} · ${anime.episodes} серий · ${anime.genres.join(', ')}</p>
+      </div>
+      <div class="rank-score">★ ${anime.rating}</div>
+      <button class="btn btn-ghost rank-watch-btn" onclick="event.stopPropagation(); openPlayer(${anime.id})">Смотреть</button>
+      <button class="ico-btn bm-btn${isBookmarked(anime.id)?' active':''}" title="Закладка"
+        onclick="event.stopPropagation(); handleBookmark(this, ${anime.id})" style="width:38px;height:38px;">
+        <svg viewBox="0 0 24 24" fill="${isBookmarked(anime.id)?'currentColor':'none'}" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+</script>
+</body>
+</html>
